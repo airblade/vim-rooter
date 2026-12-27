@@ -198,8 +198,14 @@ endfunction
 " Returns true if dir is identifier, false otherwise.
 "
 " dir        - full path to a directory
-" identifier - a directory name
+" identifier - a directory name or absolute path
 function! s:is(dir, identifier)
+  let separator = has('win32') ? '[/\\]' : '/'
+  if a:identifier =~# '^' . separator || (has('win32') && a:identifier =~# '^\a:' . separator)
+    let path = fnamemodify(a:dir, ':p')
+    let identifier = fnamemodify(a:identifier, ':p')
+    return substitute(path, separator . '\+$', '', '') ==# substitute(identifier, separator . '\+$', '', '')
+  endif
   let identifier = substitute(a:identifier, '/$', '', '')
   return fnamemodify(a:dir, ':t') ==# identifier
 endfunction
@@ -223,11 +229,11 @@ endfunction
 " false otherwise.
 "
 " dir        - full path to a directory
-" identifier - a directory name
+" identifier - a directory name or absolute path
 function! s:sub(dir, identifier)
   let path = s:parent(a:dir)
   while 1
-    if fnamemodify(path, ':t') ==# a:identifier | return 1 | endif
+    if s:is(path, a:identifier) | return 1 | endif
     let [current, path] = [path, s:parent(path)]
     if current == path | break | endif
   endwhile
@@ -238,10 +244,9 @@ endfunction
 " i.e. dir is a direct subdirectory (child) of identifier; false otherwise
 "
 " dir        - full path to a directory
-" identifier - a directory name
+" identifier - a directory name or absolute path
 function! s:child(dir, identifier)
-  let path = s:parent(a:dir)
-  return fnamemodify(path, ':t') ==# a:identifier
+  return s:is(s:parent(a:dir), a:identifier)
 endfunction
 
 " Returns full path of directory of current file name (which may be a directory).

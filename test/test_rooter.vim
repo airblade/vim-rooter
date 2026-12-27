@@ -69,6 +69,24 @@ function Test_file_in_project_subdir()
   call assert_equal(s:project_dir, getcwd())
 endfunction
 
+function Test_exact_root_absolute_path()
+  let g:rooter_patterns = ['='.s:project_dir.'/foo foo/']
+  execute 'edit' fnameescape(s:project_dir.'/foo foo/bar.txt')
+  call assert_equal(s:project_dir.'/foo foo', getcwd())
+endfunction
+
+function Test_direct_parent_absolute_path()
+  let g:rooter_patterns = ['>'.s:project_dir.'/']
+  execute 'edit' fnameescape(s:project_dir.'/a/b/c.txt')
+  call assert_equal(s:project_dir.'/a', getcwd())
+endfunction
+
+function Test_ancestor_absolute_path()
+  let g:rooter_patterns = ['^'.s:project_dir]
+  execute 'edit' fnameescape(s:project_dir.'/a/b/c.txt')
+  call assert_equal(s:project_dir.'/a/b', getcwd())
+endfunction
+
 function Test_ignores_suffixesadd()
   set suffixesadd=.txt
   let g:rooter_patterns = ['bar']
